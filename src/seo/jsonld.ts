@@ -27,7 +27,7 @@ import { talkPages } from "@/data/talkPages";
 import { OG_IMAGE_FILES } from "@/seo/files";
 import { currentRole, pageMeta, projectById, seoDescription, talkById, tr } from "@/seo/meta";
 import { parsePeriod, siteHref } from "@/seo/site";
-import { TALK_PHOTO, talkPhotoFiles } from "@/lib/talkPhoto";
+import { shareSize, talkPhotoFiles } from "@/lib/talkPhoto";
 
 export { currentRole, seoDescription };
 
@@ -73,9 +73,8 @@ function talkEvent(language: Language, siteUrl: string, talk: (typeof talks)[num
       ? {
           image: {
             "@type": "ImageObject",
-            url: siteHref(siteUrl, talkPhotoFiles(talk.id).share),
-            width: TALK_PHOTO.shareWidth,
-            height: TALK_PHOTO.shareHeight,
+            url: siteHref(siteUrl, talkPhotoFiles(talk.id, talk.photo.width).share),
+            ...shareSize(talk.photo.width),
             caption: talk.photo.alt[language],
           },
         }

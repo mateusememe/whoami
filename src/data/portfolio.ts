@@ -33,6 +33,15 @@ export interface Experience {
   tech: string[];
 }
 
+/** A photo for a degree: public/images/education/<file>-<width>.{avif,webp}, at half and full width. */
+export interface EducationPhoto {
+  file: string;
+  width: number;
+  height: number;
+  alt: LocalizedString;
+  caption: LocalizedString;
+}
+
 export interface EducationItem {
   school: string;
   /** Official name, for structured data. */
@@ -41,6 +50,7 @@ export interface EducationItem {
   period: LocalizedString;
   /** Degree still in progress. */
   current?: boolean;
+  photo?: EducationPhoto;
 }
 
 export interface TechGroup {
@@ -113,11 +123,12 @@ export interface TalkItem {
   /** At least one link. `event` is the activity's page in the event program. */
   links: { repo?: string; slides?: string; notebook?: string; event?: string };
   /**
-   * A photo of the class, taken at the session. The files live in
-   * public/images/talks/ as <id>-640 and <id>-1280 (.avif, .webp) and
-   * <id>-1200.jpg for share cards (src/lib/talkPhoto.ts).
+   * A photo taken at the session, 4:3. The files live in public/images/talks/
+   * as <id>-640 and <id>-<width> (.avif, .webp) and <id>-share.jpg
+   * (src/lib/talkPhoto.ts). `width` defaults to 1280; `focus` is the
+   * CSS object-position to keep in view when the frame crops the photo.
    */
-  photo?: { alt: LocalizedString };
+  photo?: { alt: LocalizedString; width?: number; focus?: string };
   tech: string[];
 }
 
@@ -565,6 +576,21 @@ export const education: EducationItem[] = [
   {
     school: "Universidade do Oeste Paulista",
     degreeKey: "edu.bachelors",
+    photo: {
+      file: "fipp-35-anos",
+      width: 768,
+      height: 1024,
+      alt: {
+        pt: "Mateus aponta para a própria assinatura no mural de ex-alunos.",
+        en: "Mateus points at his own signature on the alumni wall.",
+        es: "Mateus señala su propia firma en el mural de exalumnos.",
+      },
+      caption: {
+        pt: "Mural dos 35 anos da FIPP, Faculdade de Informática de Presidente Prudente: “Mateus M.M., BCC 2023”.",
+        en: "The wall for the 35 years of FIPP (Faculdade de Informática de Presidente Prudente), Unoeste's computing school: “Mateus M.M., BCC 2023”.",
+        es: "El mural de los 35 años de la FIPP (Faculdade de Informática de Presidente Prudente), la facultad de informática de la Unoeste: “Mateus M.M., BCC 2023”.",
+      },
+    },
     period: {
       pt: "Fev 2019 – Jun 2023",
       en: "Feb 2019 – Jun 2023",
@@ -1066,6 +1092,15 @@ export const talks: TalkItem[] = [
     links: {
       repo: "https://github.com/mateusememe/git-github-in-action",
       slides: "https://github.com/mateusememe/git-github-in-action/blob/master/git-and-github-in-action-day-one.pdf",
+    },
+    photo: {
+      alt: {
+        pt: "Mateus aponta para o comando git checkout -b no slide “git branch”, durante o minicurso.",
+        en: "Mateus points at the git checkout -b command on the “git branch” slide, during the workshop.",
+        es: "Mateus señala el comando git checkout -b en la diapositiva “git branch”, durante el taller.",
+      },
+      width: 720,
+      focus: "50% 15%",
     },
     tech: ["Git", "GitHub"],
   },

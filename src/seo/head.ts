@@ -10,7 +10,7 @@ import { type Language } from "@/i18n/translations";
 import { buildJsonLd } from "@/seo/jsonld";
 import { OG_IMAGE_FILES, PROFILE_FILES, RESUME_FILES } from "@/seo/files";
 import { pageMeta, talkById, tr } from "@/seo/meta";
-import { TALK_PHOTO, talkPhotoFiles } from "@/lib/talkPhoto";
+import { shareSize, talkPhotoFiles } from "@/lib/talkPhoto";
 import { siteHref } from "@/seo/site";
 import { FEED_FILES } from "@/seo/feed";
 
@@ -28,7 +28,8 @@ export function renderHead(language: Language, siteUrl: string, target: Page = H
   // A talk with a photo shares the photo; every other page shares the card.
   const talk = target.kind === "talk" ? talkById(target.id) : undefined;
   const photo = talk?.photo;
-  const image = siteHref(siteUrl, photo && talk ? talkPhotoFiles(talk.id).share : OG_IMAGE_FILES[language]);
+  const image = siteHref(siteUrl, photo && talk ? talkPhotoFiles(talk.id, photo.width).share : OG_IMAGE_FILES[language]);
+  const share = shareSize(photo?.width);
   const isHome = target.kind === "home";
   const imageAlt = photo ? photo.alt[language] : tr(language, "seo.imageAlt");
   const twitter = socialLinks.find((link) => link.iconName === "X")?.displayText;
@@ -80,8 +81,8 @@ export function renderHead(language: Language, siteUrl: string, target: Page = H
     property("og:url", page),
     property("og:image", image),
     property("og:image:type", photo ? "image/jpeg" : "image/png"),
-    property("og:image:width", String(photo ? TALK_PHOTO.shareWidth : 1200)),
-    property("og:image:height", String(photo ? TALK_PHOTO.shareHeight : 630)),
+    property("og:image:width", String(photo ? share.width : 1200)),
+    property("og:image:height", String(photo ? share.height : 630)),
     property("og:image:alt", imageAlt),
     property("og:locale", OG_LOCALE[language]),
     ...LANGUAGES.filter((code) => code !== language).map((code) => property("og:locale:alternate", OG_LOCALE[code])),

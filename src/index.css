@@ -822,3 +822,23 @@ html[data-vt="reveal"]::view-transition-new(root) {
 .cover-range {
   accent-color: hsl(var(--signal));
 }
+
+/* A talk photo that moves like a slow loop at the opening of its page:
+   a gentle zoom and drift toward the photo's focus. Still with reduced motion. */
+@keyframes photo-drift {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(-1.5%, -1%, 0);
+  }
+}
+.photo-live img {
+  transform-origin: var(--focus, 50% 50%);
+  animation: photo-drift 16s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-live img {
+    animation: none;
+  }
+}

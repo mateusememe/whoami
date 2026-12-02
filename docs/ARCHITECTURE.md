@@ -119,7 +119,7 @@ React renders content and nothing else. Everything that changes per frame (scrol
 | `src/seo/head.ts`, `jsonld.ts`, `sitemap.ts`, `feed.ts` | The generated `<head>` block, the JSON-LD graph, the sitemap and the notes' Atom feeds, per page and language. | no |
 | `src/seo/llms.ts`, `resume.ts`, `files.ts` | llms.txt, llms-full.txt, Markdown profiles and JSON Resume from portfolio data. | no |
 | `scripts/generate-head.ts`, `generate-sitemap.ts`, `generate-llms.ts` | Write those outputs to `index.html` and `public/` (`npm run generate`). | no |
-| `src/agents/webmcp.ts`, `useAgentTools.ts` | WebMCP tools registered on every page for browser agents. | no |
+| `src/agents/webmcp.ts`, `useAgentTools.ts`, `modelContext.ts` | WebMCP tools for browser agents: `useAgentTools` checks for `document.modelContext` and only then loads the tools chunk. | no |
 
 Rule: only `Engine.ts`, `MeshScene.ts`, `ParticleField.ts` and `WebGLBackground.tsx` may import `three`. Everything else stays in the main bundle or runs in unit tests without a GPU.
 
@@ -340,7 +340,7 @@ One scroll position, sampled once per frame, drives everything:
 | :--- | ---: | ---: | :--- |
 | `index.html` (home, prerendered per language) | 183 kB | 25.9 kB | Always; full page content as HTML |
 | `projects/<id>/index.html`, `talks/<id>/index.html` | 22–25 kB | 5–6 kB | Inner pages as HTML |
-| `index-*.js` | 376 kB | 118.8 kB | Always. React, router, Lenis, motion layer, sections, portfolio data. Budget: 120 kB (`npm run check:bundle`). |
+| `index-*.js` | 374 kB | 118.4 kB | Always. React, router, Lenis, motion layer, sections, portfolio data. Budget: 120 kB (`npm run check:bundle`). |
 | `index-*.css` | 56 kB | 14.7 kB | Always. Includes the `@font-face` rules. Budget: 20 kB. |
 | `WebGLBackground-*.js` | 549 kB | 140.2 kB | Lazy, only on WebGL 2 devices, when the browser is idle after hydration |
 | `sketches-*.js` | 22 kB | 9 kB | Lazy, when the first project card nears the viewport |
@@ -349,6 +349,8 @@ One scroll position, sampled once per frame, drives everything:
 | `NowPage`, `UsesPage`, `pageText` | 13 kB | 5.7 kB | Lazy, with those pages (`pageText` is shared by every lazy page) |
 | `NotePage-*.js` | 42 kB | 13.1 kB | Lazy; `marked` and the note bodies. Unused while there is no note. |
 | `CommandPalettePanel-*.js`, `TerminalPanel-*.js` | 12 + 11 kB | 4.2 + 4.3 kB | Lazy: first ⌘K, or first Ctrl+` |
+| `webmcp-*.js` | 4.7 kB | 2 kB | Lazy, only in a browser that has `document.modelContext` |
+| Talk and education photos | 8–65 kB AVIF each | | `<picture>` with AVIF and WebP at two widths; lazy in the timeline and Education, eager at the top of a talk page |
 | Photos | 14 kB AVIF / 47 kB WebP | | `<picture>` with AVIF, WebP and JPEG fallback; the AVIF avatar is preloaded |
 | Fonts (latin woff2) | 22 + 40 + 22 kB | | Space Grotesk preloaded; mono and serif on demand |
 
@@ -503,7 +505,7 @@ Every page links its own Markdown and JSON Resume with `rel="alternate"`, and `l
 
 **New publication.** Add it to `publications` in `data/portfolio.ts`: `kind` (abstract or paper), title as published, authors in the order printed in the publication, venue, the proceedings section, publisher, city, year, pages, a summary per language, `projectId`, and the `url` of the proceedings with the date it was checked (`accessed`). `publicationReference()` builds the ABNT reference (NBR 6023, with "Disponível em" and "Acesso em") used on the page and in the agent files. It shows in Education and on the project page, and becomes a `ScholarlyArticle` (JSON-LD), a JSON Resume `publications` entry and a line in the Markdown profiles and `llms.txt`.
 
-**New talk.** Add it to `talks` in `data/portfolio.ts`, newest first (and its page content to `data/talkPages.ts`: 2 or 4 topics per language from the event program or the material, the prerequisites and the length when the program states them): title as announced, event per language, organizer, city, the date as precise as the record (`YYYY-MM-DD`, `YYYY-MM` or `YYYY`), at least one link (code, slides, notebook, or the activity page in the event program as `event`), co-speakers, `online: true` for a remote session (it becomes an online `Event` in JSON-LD), `projectId` when a featured project goes with it, and `photo` (an alt text per language, distinct from the other photos) when there is a class photo: put it in `public/images/talks/` as `<id>-640` and `<id>-1280` in AVIF and WebP plus `<id>-1200.jpg`, 4:3, without EXIF data (`data.test.ts` checks the files). The photo shows in the timeline and on the talk page, becomes the page's share image and the event's `image`. `talkUrl()` picks the link that stands for the talk (slides, else code, else event page). The section, palette, JSON-LD events, agent files and WebMCP read the list; `pages.test.tsx` checks the order and the links.
+**New talk.** Add it to `talks` in `data/portfolio.ts`, newest first (and its page content to `data/talkPages.ts`: 2 or 4 topics per language from the event program or the material, the prerequisites and the length when the program states them): title as announced, event per language, organizer, city, the date as precise as the record (`YYYY-MM-DD`, `YYYY-MM` or `YYYY`), at least one link (code, slides, notebook, or the activity page in the event program as `event`), co-speakers, `online: true` for a remote session (it becomes an online `Event` in JSON-LD), `projectId` when a featured project goes with it, and `photo` (an alt text per language, distinct from the other photos; `width` when the photo is narrower than 1280 px; `focus` as a CSS object-position) when there is a photo of the session: put it in `public/images/talks/` as `<id>-640` and `<id>-<width>` in AVIF and WebP plus `<id>-share.jpg` (up to 1200 px), 4:3, without EXIF data (`data.test.ts` checks the files). The photo shows in the timeline and opens the talk page with a slow zoom and drift (full width at 16:9, or at its own size and uncropped when narrower than 1000 px), becomes the page's share image and the event's `image`. A degree takes a `photo` too (`EducationItem.photo`, files in `public/images/education/` at half and full width), shown under its row in Education. `talkUrl()` picks the link that stands for the talk (slides, else code, else event page). The section, palette, JSON-LD events, agent files and WebMCP read the list; `pages.test.tsx` checks the order and the links.
 
 **New contribution.** Add a merged pull request to `contributions` in `data/portfolio.ts` (repository, URL, merge month, description in three languages). Text between backticks renders as code on the page and stays Markdown in the agent files.
 

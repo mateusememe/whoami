@@ -1,17 +1,23 @@
 /**
- * Files of a talk photo (TalkItem.photo), relative to the site root. Two
- * widths in AVIF and WebP for <picture>, plus a 1200 px JPEG for share
- * cards and JSON-LD. All are 4:3.
+ * Files of a photo of a talk (TalkItem.photo), relative to the site root.
+ * Two widths in AVIF and WebP for <picture> (640 px and the photo's full
+ * width), plus <id>-share.jpg for share cards and JSON-LD. All are 4:3.
  */
-export const TALK_PHOTO = { width: 1280, height: 960, shareWidth: 1200, shareHeight: 900 } as const;
+export const TALK_PHOTO = { width: 1280, height: 960 } as const;
 
-export function talkPhotoFiles(id: string) {
+/** Width of the share JPEG: the photo's width up to 1200 px. */
+export const shareSize = (width: number = TALK_PHOTO.width) => {
+  const shareWidth = Math.min(width, 1200);
+  return { width: shareWidth, height: Math.round((shareWidth * 3) / 4) };
+};
+
+export function talkPhotoFiles(id: string, width: number = TALK_PHOTO.width) {
   const base = `images/talks/${id}`;
   return {
-    avif: `${base}-640.avif 640w, ${base}-1280.avif 1280w`,
-    webp: `${base}-640.webp 640w, ${base}-1280.webp 1280w`,
-    fallback: `${base}-1280.webp`,
-    share: `${base}-1200.jpg`,
-    files: [640, 1280].flatMap((width) => [`${base}-${width}.avif`, `${base}-${width}.webp`]).concat(`${base}-1200.jpg`),
+    avif: `${base}-640.avif 640w, ${base}-${width}.avif ${width}w`,
+    webp: `${base}-640.webp 640w, ${base}-${width}.webp ${width}w`,
+    fallback: `${base}-${width}.webp`,
+    share: `${base}-share.jpg`,
+    files: [640, width].flatMap((size) => [`${base}-${size}.avif`, `${base}-${size}.webp`]).concat(`${base}-share.jpg`),
   };
 }

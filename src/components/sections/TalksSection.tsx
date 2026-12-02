@@ -69,6 +69,8 @@ const TalksSection = () => {
                 {talk.photo && (
                   <TalkPhoto
                     id={talk.id}
+                    width={talk.photo.width}
+                    focus={talk.photo.focus}
                     alt={talk.photo.alt[language]}
                     sizes="(min-width: 768px) 22vw, 100vw"
                     className="aspect-[4/3] w-full max-w-md overflow-hidden rounded-2xl border border-border/60"

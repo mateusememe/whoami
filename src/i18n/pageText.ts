@@ -10,7 +10,7 @@ import type { Language } from "@/i18n/translations";
 type Params = Record<string, string | number>;
 
 export const pageTranslations: Record<string, Record<Language, string>> = {
-  "talk.photo": { pt: "A turma em {event}.", en: "The class at {event}.", es: "La clase en {event}." },
+  "talk.photo": { pt: "No minicurso, em {event}.", en: "At the workshop, {event}.", es: "En el taller, {event}." },
   "project.pushed": { pt: "Último push", en: "Last push", es: "Último push" },
   "project.languages": { pt: "Linguagens no repositório", en: "Languages in the repository", es: "Lenguajes en el repositorio" },
   "project.otherLanguages": { pt: "Outras", en: "Other", es: "Otros" },

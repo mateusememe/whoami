@@ -12,6 +12,7 @@ import { PROJECT_PAGE_IDS, TALK_PAGE_IDS, pagePath } from "@/i18n/routes";
 import { formatDate } from "@/lib/text";
 import { projectById, talkById } from "@/seo/meta";
 import { TalkPhoto } from "@/components/TalkPhoto";
+import { TALK_PHOTO } from "@/lib/talkPhoto";
 import NotFound from "./NotFound";
 
 const chip =
@@ -110,10 +111,18 @@ const TalkPage = () => {
           <figure className="page-fade mt-10 lg:mt-14" style={{ "--i": 3 } as CSSProperties}>
             <TalkPhoto
               id={talk.id}
+              width={talk.photo.width}
+              focus={talk.photo.focus}
               alt={talk.photo.alt[language]}
               sizes="(min-width: 1440px) 1320px, 100vw"
               eager
-              className="aspect-[4/3] overflow-hidden rounded-[1.75rem] border border-border/60 sm:aspect-[16/9] lg:rounded-[2.25rem]"
+              live
+              // A photo narrower than the column shows at its own size, uncropped; a large one fills the width at 16:9.
+              className={
+                (talk.photo.width ?? TALK_PHOTO.width) < 1000
+                  ? "aspect-[4/3] max-w-[45rem] overflow-hidden rounded-[1.75rem] border border-border/60"
+                  : "aspect-[4/3] overflow-hidden rounded-[1.75rem] border border-border/60 sm:aspect-[16/9] lg:rounded-[2.25rem]"
+              }
             />
             <figcaption className="mt-3 max-w-[70ch] font-mono text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
               <span className="text-signal">{t("project.figure")}</span> — {t("talk.photo", { event: talk.event[language] })}

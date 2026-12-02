@@ -132,7 +132,7 @@ describe("Talk page", () => {
       ["image/avif", "/images/talks/api-hero-devfest-2025-640.avif 640w, /images/talks/api-hero-devfest-2025-1280.avif 1280w"],
       ["image/webp", "/images/talks/api-hero-devfest-2025-640.webp 640w, /images/talks/api-hero-devfest-2025-1280.webp 1280w"],
     ]);
-    expect(screen.getByText(/La clase en DevFest Presidente Prudente 2025/)).toBeInTheDocument();
+    expect(screen.getByText(/En el taller, DevFest Presidente Prudente 2025/)).toBeInTheDocument();
   });
 
   it("links the neighbouring talks and renders 404 content for an unknown id", () => {
@@ -237,6 +237,16 @@ describe("Publications", () => {
     expect(screen.getByRole("link", { name: "unoeste.br/…/Computação.pdf" })).toHaveAttribute("href", item.url);
     expect(screen.getByRole("link", { name: /Anais \(PDF\)/ })).toHaveAttribute("href", item.url);
     expect(screen.getByRole("link", { name: /Projeto/ })).toHaveAttribute("href", `/pt/projects/${item.projectId}/`);
+  });
+});
+
+describe("Graduation photo", () => {
+  it("shows beside the bachelor's degree, with its caption", () => {
+    renderWithProviders(<EducationSection />, "pt");
+    const image = screen.getByRole("img", { name: "Mateus aponta para a própria assinatura no mural de ex-alunos." });
+    expect(image).toHaveAttribute("loading", "lazy");
+    expect(image.closest("figure")).toHaveTextContent("Mural dos 35 anos da FIPP");
+    expect(image.closest("li")).toHaveTextContent("Bacharelado em Ciência da Computação");
   });
 });
 

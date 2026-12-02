@@ -2,7 +2,14 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Reveal, Section } from "@/components/ds";
-import { certifications, education, publicationReference, publications, spokenLanguages } from "@/data/portfolio";
+import {
+  certifications,
+  education,
+  publicationReference,
+  publications,
+  spokenLanguages,
+  type EducationPhoto,
+} from "@/data/portfolio";
 import { sectionIndex } from "@/data/navigation";
 import { PROJECT_PAGE_IDS, pagePath } from "@/i18n/routes";
 
@@ -11,6 +18,27 @@ const shortUrl = (url: string) => {
   const { hostname, pathname } = new URL(url);
   const file = decodeURIComponent(pathname.split("/").pop() ?? "");
   return `${hostname.replace(/^www\./, "")}/…/${file}`;
+};
+
+/** A degree's photo as <picture>: AVIF, then WebP, at half and full width. */
+const EducationPicture = ({ photo, alt }: { photo: EducationPhoto; alt: string }) => {
+  const src = (format: string) =>
+    [photo.width / 2, photo.width].map((width) => `${import.meta.env.BASE_URL}images/education/${photo.file}-${width}.${format} ${width}w`).join(", ");
+  return (
+    <picture className="block">
+      <source type="image/avif" srcSet={src("avif")} sizes="(min-width: 640px) 192px, 160px" />
+      <source type="image/webp" srcSet={src("webp")} sizes="(min-width: 640px) 192px, 160px" />
+      <img
+        src={`${import.meta.env.BASE_URL}images/education/${photo.file}-${photo.width}.webp`}
+        alt={alt}
+        width={photo.width}
+        height={photo.height}
+        loading="lazy"
+        decoding="async"
+        className="aspect-[3/4] w-full rounded-2xl border border-border/60 object-cover"
+      />
+    </picture>
+  );
 };
 
 /**
@@ -45,6 +73,17 @@ const EducationSection = () => {
               </div>
               <ArrowUpRight aria-hidden="true" size={22} className="row-arrow shrink-0 text-signal" />
             </div>
+            {item.photo && (
+              <figure className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end md:col-span-11 md:col-start-2">
+                {/* Wipes in from the top the first time the row scrolls into view. */}
+                <Reveal variant="clip" className="w-40 shrink-0 sm:w-48">
+                  <EducationPicture photo={item.photo} alt={item.photo.alt[language]} />
+                </Reveal>
+                <figcaption className="max-w-[52ch] font-mono text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
+                  {item.photo.caption[language]}
+                </figcaption>
+              </figure>
+            )}
           </li>
         ))}
       </Reveal>

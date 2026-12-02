@@ -89,14 +89,40 @@ describe("Talk photos", () => {
     const { resolve } = await import("path");
     const { talkPhotoFiles } = await import("@/lib/talkPhoto");
     const withPhoto = portfolio.talks.filter((talk) => talk.photo);
-    expect(withPhoto.map((talk) => talk.id).sort()).toEqual(["ai-autopsy-devfest-2025", "api-hero-devfest-2025", "web-infoeste-2025"]);
+    expect(withPhoto.map((talk) => talk.id).sort()).toEqual([
+      "ai-autopsy-devfest-2025",
+      "api-hero-devfest-2025",
+      "git-infoeste-2023",
+      "web-infoeste-2025",
+    ]);
     for (const talk of withPhoto) {
-      for (const file of talkPhotoFiles(talk.id).files) expect(existsSync(resolve("public", file)), file).toBe(true);
+      for (const file of talkPhotoFiles(talk.id, talk.photo!.width).files) expect(existsSync(resolve("public", file)), file).toBe(true);
       for (const language of ["pt", "en", "es"] as const) expect(talk.photo!.alt[language].length, talk.id).toBeGreaterThan(30);
     }
     // Each photo gets its own description.
     for (const language of ["pt", "en", "es"] as const) {
       expect(new Set(withPhoto.map((talk) => talk.photo!.alt[language])).size).toBe(withPhoto.length);
+    }
+  });
+});
+
+describe("Education photos", () => {
+  it("have their files and an alt text and caption in the three languages", async () => {
+    const { existsSync } = await import("fs");
+    const { resolve } = await import("path");
+    const withPhoto = portfolio.education.filter((item) => item.photo);
+    expect(withPhoto.map((item) => item.degreeKey)).toEqual(["edu.bachelors"]);
+    for (const { photo } of withPhoto) {
+      for (const width of [photo!.width / 2, photo!.width]) {
+        for (const format of ["avif", "webp"]) {
+          const file = `images/education/${photo!.file}-${width}.${format}`;
+          expect(existsSync(resolve("public", file)), file).toBe(true);
+        }
+      }
+      for (const language of ["pt", "en", "es"] as const) {
+        expect(photo!.alt[language].length).toBeGreaterThan(20);
+        expect(photo!.caption[language]).toContain("BCC 2023");
+      }
     }
   });
 });
