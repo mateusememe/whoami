@@ -50,7 +50,8 @@ describe("Spanish copy", () => {
       ...spanishStrings(pageTranslations, "pageTranslations"),
     ];
     expect(strings.length).toBeGreaterThan(100);
-    const leftovers = strings.filter(([, text]) => PORTUGUESE.test(text.replace(PROPER_NOUNS, "")));
+    // Titles quoted as written (“O Incrível Mundo Mágico da Web”) stay in Portuguese.
+    const leftovers = strings.filter(([, text]) => PORTUGUESE.test(text.replace(/“[^”]*”/g, "").replace(PROPER_NOUNS, "")));
     expect(leftovers.map(([path, text]) => `${path}: ${text.slice(0, 80)}`)).toEqual([]);
   });
 });
@@ -79,5 +80,23 @@ describe("GitHub snapshot", () => {
     }
     for (const item of portfolio.contributions) expect(item.stars).toBe(stars[item.repo] || undefined);
     expect(portfolio.portfolioStats.stars).toBe(portfolio.projects.reduce((sum, project) => sum + (project.stars ?? 0), 0));
+  });
+});
+
+describe("Talk photos", () => {
+  it("have every file in public/ and an alt text in the three languages", async () => {
+    const { existsSync } = await import("fs");
+    const { resolve } = await import("path");
+    const { talkPhotoFiles } = await import("@/lib/talkPhoto");
+    const withPhoto = portfolio.talks.filter((talk) => talk.photo);
+    expect(withPhoto.map((talk) => talk.id).sort()).toEqual(["ai-autopsy-devfest-2025", "api-hero-devfest-2025", "web-infoeste-2025"]);
+    for (const talk of withPhoto) {
+      for (const file of talkPhotoFiles(talk.id).files) expect(existsSync(resolve("public", file)), file).toBe(true);
+      for (const language of ["pt", "en", "es"] as const) expect(talk.photo!.alt[language].length, talk.id).toBeGreaterThan(30);
+    }
+    // Each photo gets its own description.
+    for (const language of ["pt", "en", "es"] as const) {
+      expect(new Set(withPhoto.map((talk) => talk.photo!.alt[language])).size).toBe(withPhoto.length);
+    }
   });
 });

@@ -9,7 +9,7 @@ Python, Java, Go, Kubernetes | Microservices • Messaging • Cloud | MSc Resea
 - Other languages: [Português](https://mateusememe.github.io/whoami/index.pt.md) · [Español](https://mateusememe.github.io/whoami/index.es.md)
 - Structured data (JSON Resume): https://mateusememe.github.io/whoami/resume.json
 - Résumé (PDF): https://mateusememe.github.io/whoami/cv/mateus-mendonca-monteiro-resume-en.pdf
-- Last updated: 2026-11-20
+- Last updated: 2026-12-02
 
 ## About Me
 

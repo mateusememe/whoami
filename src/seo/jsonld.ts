@@ -27,6 +27,7 @@ import { talkPages } from "@/data/talkPages";
 import { OG_IMAGE_FILES } from "@/seo/files";
 import { currentRole, pageMeta, projectById, seoDescription, talkById, tr } from "@/seo/meta";
 import { parsePeriod, siteHref } from "@/seo/site";
+import { TALK_PHOTO, talkPhotoFiles } from "@/lib/talkPhoto";
 
 export { currentRole, seoDescription };
 
@@ -68,6 +69,17 @@ function talkEvent(language: Language, siteUrl: string, talk: (typeof talks)[num
     ...(talk.links.event ? { sameAs: talk.links.event } : {}),
     ...(material ? { workFeatured: { "@type": "CreativeWork", name: talk.title, url: material } } : {}),
     ...(talk.tech.length ? { keywords: talk.tech.join(", ") } : {}),
+    ...(talk.photo
+      ? {
+          image: {
+            "@type": "ImageObject",
+            url: siteHref(siteUrl, talkPhotoFiles(talk.id).share),
+            width: TALK_PHOTO.shareWidth,
+            height: TALK_PHOTO.shareHeight,
+            caption: talk.photo.alt[language],
+          },
+        }
+      : {}),
     inLanguage: "pt-BR",
   };
 }

@@ -112,6 +112,12 @@ export interface TalkItem {
   projectId?: string;
   /** At least one link. `event` is the activity's page in the event program. */
   links: { repo?: string; slides?: string; notebook?: string; event?: string };
+  /**
+   * A photo of the class, taken at the session. The files live in
+   * public/images/talks/ as <id>-640 and <id>-1280 (.avif, .webp) and
+   * <id>-1200.jpg for share cards (src/lib/talkPhoto.ts).
+   */
+  photo?: { alt: LocalizedString };
   tech: string[];
 }
 
@@ -193,7 +199,7 @@ export const profile = {
   countryCode: "BR",
   githubUser: "mateusememe",
   /** ISO date of the last content update. Feeds sitemap lastmod, JSON-LD dateModified and llms.txt. */
-  updatedAt: "2026-11-20",
+  updatedAt: "2026-12-02",
 } as const;
 
 export const socialLinks: SocialLink[] = [
@@ -952,6 +958,13 @@ export const talks: TalkItem[] = [
     links: {
       event: "https://www.unoeste.br/site/controleeventos/VerAtividade.aspx?eve_codigo=1755&atv_codigo=9367",
     },
+    photo: {
+      alt: {
+        pt: "A turma do minicurso de web em um laboratório de informática, diante do slide de abertura.",
+        en: "The web workshop class in a computer lab, in front of the title slide.",
+        es: "La clase del taller de web en un laboratorio de informática, frente a la diapositiva de apertura.",
+      },
+    },
     tech: ["HTTP", "TCP/UDP", "APIs", "Microservices"],
   },
   {
@@ -976,6 +989,13 @@ export const talks: TalkItem[] = [
       notebook:
         "https://colab.research.google.com/github/mateusememe/ai-autopsy-devfest-2025/blob/main/ai_autopsy_xai_titanic.ipynb",
     },
+    photo: {
+      alt: {
+        pt: "A turma do minicurso de IA explicável em um laboratório de informática, diante do slide de abertura.",
+        en: "The explainable AI workshop class in a computer lab, in front of the title slide.",
+        es: "La clase del taller de IA explicable en un laboratorio de informática, frente a la diapositiva de apertura.",
+      },
+    },
     tech: ["Python", "LightGBM", "LIME", "SHAP"],
   },
   {
@@ -996,6 +1016,13 @@ export const talks: TalkItem[] = [
     links: {
       repo: "https://github.com/mateusememe/codecash",
       slides: "https://github.com/mateusememe/codecash/blob/main/DevFest2025-ApiHero-GDG-Viceri.pdf",
+    },
+    photo: {
+      alt: {
+        pt: "A turma do minicurso de APIs em um laboratório de informática, alguns com o livro “Delivering Business Impact”, diante do slide de abertura.",
+        en: "The API workshop class in a computer lab, some holding the book “Delivering Business Impact”, in front of the title slide.",
+        es: "La clase del taller de APIs en un laboratorio de informática, algunos con el libro “Delivering Business Impact”, frente a la diapositiva de apertura.",
+      },
     },
     tech: ["Java", "Spring Boot", "GraphQL", "Redis"],
   },

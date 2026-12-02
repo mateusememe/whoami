@@ -15,6 +15,7 @@ import { contributions, projects, profile, socialLinks, spokenLanguages, talks }
 import { PROJECT_PAGE_IDS, pagePath } from "@/i18n/routes";
 import type { Language } from "@/i18n/translations";
 import { CV_FILES } from "@/seo/files";
+import { talkPhotoFiles } from "@/lib/talkPhoto";
 import { siteHref } from "@/seo/site";
 
 interface AgentTool {
@@ -150,6 +151,7 @@ export function createAgentTools({ language, siteUrl, goToSection }: AgentToolsO
                 topics: talkPages[talk.id]?.topics[chosen] ?? [],
                 ...(talkPages[talk.id]?.hours ? { hours: talkPages[talk.id].hours } : {}),
                 page: `${siteUrl}${pagePath(chosen, { kind: "talk", id: talk.id })}`,
+                ...(talk.photo ? { photo: { url: `${siteUrl}/${talkPhotoFiles(talk.id).share}`, alt: talk.photo.alt[chosen] } } : {}),
                 links: talk.links,
               })),
             },

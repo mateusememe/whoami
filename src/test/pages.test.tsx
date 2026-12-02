@@ -121,6 +121,20 @@ describe("Talk page", () => {
     );
   });
 
+  it("shows the class photo with its alt text, as AVIF and WebP in two widths", () => {
+    const talk = talks.find((item) => item.id === "api-hero-devfest-2025")!;
+    const { container } = renderTalk(talk.id, "es");
+    const image = screen.getByRole("img", { name: talk.photo!.alt.es });
+    expect(image).toHaveAttribute("width", "1280");
+    expect(image).toHaveAttribute("loading", "eager");
+    const sources = [...container.querySelectorAll("picture source")].map((source) => [source.getAttribute("type"), source.getAttribute("srcset")]);
+    expect(sources).toEqual([
+      ["image/avif", "/images/talks/api-hero-devfest-2025-640.avif 640w, /images/talks/api-hero-devfest-2025-1280.avif 1280w"],
+      ["image/webp", "/images/talks/api-hero-devfest-2025-640.webp 640w, /images/talks/api-hero-devfest-2025-1280.webp 1280w"],
+    ]);
+    expect(screen.getByText(/La clase en DevFest Presidente Prudente 2025/)).toBeInTheDocument();
+  });
+
   it("links the neighbouring talks and renders 404 content for an unknown id", () => {
     renderTalk(TALK_PAGE_IDS[0], "es");
     const hrefs = within(screen.getByRole("navigation", { name: "Otras charlas" }))
@@ -196,6 +210,9 @@ describe("Talks", () => {
       if (talk.links.event) expect(within(links).getByRole("link", { name: /Event page/ })).toHaveAttribute("href", talk.links.event);
     }
     expect(screen.getByRole("heading", { level: 3, name: "O Incrível mundo mágico da web" })).toBeInTheDocument();
+    // The photos of the talks that have one, loaded lazily below the fold.
+    const photos = talks.filter((talk) => talk.photo);
+    for (const talk of photos) expect(screen.getByRole("img", { name: talk.photo!.alt.en })).toHaveAttribute("loading", "lazy");
     expect(screen.getByText(`${talks.length} workshops from 2022 to 2026, with the material open where it exists.`)).toBeInTheDocument();
     // The online workshop shows "Online" where the others show the city.
     expect(screen.getByText(/Unoeste · Online/)).toBeInTheDocument();

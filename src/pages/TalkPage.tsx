@@ -11,6 +11,7 @@ import { useSiteNavigation } from "@/hooks/useSiteNavigation";
 import { PROJECT_PAGE_IDS, TALK_PAGE_IDS, pagePath } from "@/i18n/routes";
 import { formatDate } from "@/lib/text";
 import { projectById, talkById } from "@/seo/meta";
+import { TalkPhoto } from "@/components/TalkPhoto";
 import NotFound from "./NotFound";
 
 const chip =
@@ -104,6 +105,21 @@ const TalkPage = () => {
             ))}
           </dl>
         </header>
+
+        {talk.photo && (
+          <figure className="page-fade mt-10 lg:mt-14" style={{ "--i": 3 } as CSSProperties}>
+            <TalkPhoto
+              id={talk.id}
+              alt={talk.photo.alt[language]}
+              sizes="(min-width: 1440px) 1320px, 100vw"
+              eager
+              className="aspect-[4/3] overflow-hidden rounded-[1.75rem] border border-border/60 sm:aspect-[16/9] lg:rounded-[2.25rem]"
+            />
+            <figcaption className="mt-3 max-w-[70ch] font-mono text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
+              <span className="text-signal">{t("project.figure")}</span> — {t("talk.photo", { event: talk.event[language] })}
+            </figcaption>
+          </figure>
+        )}
 
         <div className="mt-14 grid gap-x-10 gap-y-10 lg:mt-20 lg:grid-cols-12">
           <Reveal as="p" className="text-display-sm text-foreground text-pretty lg:col-span-7">

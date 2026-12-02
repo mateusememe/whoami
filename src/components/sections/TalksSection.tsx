@@ -6,6 +6,7 @@ import { talks } from "@/data/portfolio";
 import { sectionIndex } from "@/data/navigation";
 import { pagePath, PROJECT_PAGE_IDS } from "@/i18n/routes";
 import { formatMonth } from "@/lib/text";
+import { TalkPhoto } from "@/components/TalkPhoto";
 
 const years = talks.map((talk) => Number(talk.date.slice(0, 4)));
 const firstYear = Math.min(...years);
@@ -64,51 +65,61 @@ const TalksSection = () => {
                 </p>
               </div>
 
-              <ul
-                aria-label={t("a11y.talkLinks", { title: talk.title })}
-                className="flex flex-wrap content-start gap-2 md:col-span-3 md:justify-end"
-              >
-                {talk.links.repo && (
-                  <li>
-                    <a href={talk.links.repo} target="_blank" rel="noopener noreferrer" className={chip}>
-                      {t("talks.repo")}
-                      <ArrowUpRight size={13} aria-hidden="true" />
-                    </a>
-                  </li>
+              <div className="flex flex-col gap-4 md:col-span-3 md:items-end">
+                {talk.photo && (
+                  <TalkPhoto
+                    id={talk.id}
+                    alt={talk.photo.alt[language]}
+                    sizes="(min-width: 768px) 22vw, 100vw"
+                    className="aspect-[4/3] w-full max-w-md overflow-hidden rounded-2xl border border-border/60"
+                  />
                 )}
-                {talk.links.slides && (
-                  <li>
-                    <a href={talk.links.slides} target="_blank" rel="noopener noreferrer" className={chip}>
-                      {t("talks.slides")}
-                      <ArrowUpRight size={13} aria-hidden="true" />
-                    </a>
-                  </li>
-                )}
-                {talk.links.notebook && (
-                  <li>
-                    <a href={talk.links.notebook} target="_blank" rel="noopener noreferrer" className={chip}>
-                      {t("talks.notebook")}
-                      <ArrowUpRight size={13} aria-hidden="true" />
-                    </a>
-                  </li>
-                )}
-                {talk.links.event && (
-                  <li>
-                    <a href={talk.links.event} target="_blank" rel="noopener noreferrer" className={chip}>
-                      {t("talks.event")}
-                      <ArrowUpRight size={13} aria-hidden="true" />
-                    </a>
-                  </li>
-                )}
-                {projectPage && talk.projectId && (
-                  <li>
-                    <Link to={pagePath(language, { kind: "project", id: talk.projectId })} className={chip}>
-                      {t("talks.project")}
-                      <ArrowRight size={13} aria-hidden="true" />
-                    </Link>
-                  </li>
-                )}
-              </ul>
+                <ul
+                  aria-label={t("a11y.talkLinks", { title: talk.title })}
+                  className="flex flex-wrap content-start gap-2 md:justify-end"
+                >
+                  {talk.links.repo && (
+                    <li>
+                      <a href={talk.links.repo} target="_blank" rel="noopener noreferrer" className={chip}>
+                        {t("talks.repo")}
+                        <ArrowUpRight size={13} aria-hidden="true" />
+                      </a>
+                    </li>
+                  )}
+                  {talk.links.slides && (
+                    <li>
+                      <a href={talk.links.slides} target="_blank" rel="noopener noreferrer" className={chip}>
+                        {t("talks.slides")}
+                        <ArrowUpRight size={13} aria-hidden="true" />
+                      </a>
+                    </li>
+                  )}
+                  {talk.links.notebook && (
+                    <li>
+                      <a href={talk.links.notebook} target="_blank" rel="noopener noreferrer" className={chip}>
+                        {t("talks.notebook")}
+                        <ArrowUpRight size={13} aria-hidden="true" />
+                      </a>
+                    </li>
+                  )}
+                  {talk.links.event && (
+                    <li>
+                      <a href={talk.links.event} target="_blank" rel="noopener noreferrer" className={chip}>
+                        {t("talks.event")}
+                        <ArrowUpRight size={13} aria-hidden="true" />
+                      </a>
+                    </li>
+                  )}
+                  {projectPage && talk.projectId && (
+                    <li>
+                      <Link to={pagePath(language, { kind: "project", id: talk.projectId })} className={chip}>
+                        {t("talks.project")}
+                        <ArrowRight size={13} aria-hidden="true" />
+                      </Link>
+                    </li>
+                  )}
+                </ul>
+              </div>
             </li>
           );
         })}

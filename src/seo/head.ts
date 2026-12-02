@@ -9,7 +9,8 @@ import { HAS_NOTES, HOME, HTML_LANG, LANGUAGES, pagePath, type Page } from "@/i1
 import { type Language } from "@/i18n/translations";
 import { buildJsonLd } from "@/seo/jsonld";
 import { OG_IMAGE_FILES, PROFILE_FILES, RESUME_FILES } from "@/seo/files";
-import { pageMeta, tr } from "@/seo/meta";
+import { pageMeta, talkById, tr } from "@/seo/meta";
+import { TALK_PHOTO, talkPhotoFiles } from "@/lib/talkPhoto";
 import { siteHref } from "@/seo/site";
 import { FEED_FILES } from "@/seo/feed";
 
@@ -24,9 +25,12 @@ const escape = (value: string) =>
 export function renderHead(language: Language, siteUrl: string, target: Page = HOME): string {
   const { title, description, path } = pageMeta(target, language);
   const page = siteHref(siteUrl, path);
-  const image = siteHref(siteUrl, OG_IMAGE_FILES[language]);
+  // A talk with a photo shares the photo; every other page shares the card.
+  const talk = target.kind === "talk" ? talkById(target.id) : undefined;
+  const photo = talk?.photo;
+  const image = siteHref(siteUrl, photo && talk ? talkPhotoFiles(talk.id).share : OG_IMAGE_FILES[language]);
   const isHome = target.kind === "home";
-  const imageAlt = tr(language, "seo.imageAlt");
+  const imageAlt = photo ? photo.alt[language] : tr(language, "seo.imageAlt");
   const twitter = socialLinks.find((link) => link.iconName === "X")?.displayText;
 
   const meta = (name: string, content: string) => `<meta name="${name}" content="${escape(content)}" />`;
@@ -75,9 +79,9 @@ export function renderHead(language: Language, siteUrl: string, target: Page = H
     property("og:description", description),
     property("og:url", page),
     property("og:image", image),
-    property("og:image:type", "image/png"),
-    property("og:image:width", "1200"),
-    property("og:image:height", "630"),
+    property("og:image:type", photo ? "image/jpeg" : "image/png"),
+    property("og:image:width", String(photo ? TALK_PHOTO.shareWidth : 1200)),
+    property("og:image:height", String(photo ? TALK_PHOTO.shareHeight : 630)),
     property("og:image:alt", imageAlt),
     property("og:locale", OG_LOCALE[language]),
     ...LANGUAGES.filter((code) => code !== language).map((code) => property("og:locale:alternate", OG_LOCALE[code])),

@@ -8,6 +8,8 @@ export const ALL_URLS: string[] = PAGES.flatMap((page) => LANGUAGES.map((languag
 export const SAMPLE_URLS: string[] = [
   ...new Map(PAGES.map((page): [SitePage["kind"], string] => [page.kind, pagePath("en", page)])).values(),
   pagePath("pt", PAGES[0]),
+  // A talk with a class photo (the first talk has none).
+  pagePath("es", { kind: "talk", id: "api-hero-devfest-2025" }),
 ];
 
 /** The widths the layout must hold at, from a small phone to a large desktop. */
