@@ -66,12 +66,12 @@ const TalksSection = () => {
               </div>
 
               <div className="flex flex-col gap-4 md:col-span-3 md:items-end">
-                {talk.photo && (
+                {talk.photos?.[0] && (
                   <TalkPhoto
-                    id={talk.id}
-                    width={talk.photo.width}
-                    focus={talk.photo.focus}
-                    alt={talk.photo.alt[language]}
+                    file={talk.photos[0].file}
+                    width={talk.photos[0].width}
+                    focus={talk.photos[0].focus}
+                    alt={talk.photos[0].alt[language]}
                     sizes="(min-width: 768px) 22vw, 100vw"
                     className="aspect-[4/3] w-full max-w-md overflow-hidden rounded-2xl border border-border/60"
                   />

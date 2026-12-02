@@ -123,13 +123,23 @@ export interface TalkItem {
   /** At least one link. `event` is the activity's page in the event program. */
   links: { repo?: string; slides?: string; notebook?: string; event?: string };
   /**
-   * A photo taken at the session, 4:3. The files live in public/images/talks/
-   * as <id>-640 and <id>-<width> (.avif, .webp) and <id>-share.jpg
-   * (src/lib/talkPhoto.ts). `width` defaults to 1280; `focus` is the
-   * CSS object-position to keep in view when the frame crops the photo.
+   * Photos taken at the session, 4:3. The first leads: it shows in the
+   * timeline and on share cards; the talk page opens with all of them in
+   * turn. Files in public/images/talks/ (src/lib/talkPhoto.ts).
    */
-  photo?: { alt: LocalizedString; width?: number; focus?: string };
+  photos?: TalkPhoto[];
   tech: string[];
+}
+
+/** A photo of a talk: public/images/talks/<file>-640 and <file>-<width> (.avif, .webp), and <file>-share.jpg. */
+export interface TalkPhoto {
+  file: string;
+  /** Distinct from the other photos', in each language. */
+  alt: LocalizedString;
+  /** Width of the largest file; defaults to 1280. */
+  width?: number;
+  /** CSS object-position kept in view when a frame crops the photo. */
+  focus?: string;
 }
 
 /** A paper or abstract in proceedings or a journal. */
@@ -984,13 +994,16 @@ export const talks: TalkItem[] = [
     links: {
       event: "https://www.unoeste.br/site/controleeventos/VerAtividade.aspx?eve_codigo=1755&atv_codigo=9367",
     },
-    photo: {
-      alt: {
-        pt: "A turma do minicurso de web em um laboratório de informática, diante do slide de abertura.",
-        en: "The web workshop class in a computer lab, in front of the title slide.",
-        es: "La clase del taller de web en un laboratorio de informática, frente a la diapositiva de apertura.",
+    photos: [
+      {
+        file: "web-infoeste-2025",
+        alt: {
+          pt: "A turma do minicurso de web em um laboratório de informática, diante do slide de abertura.",
+          en: "The web workshop class in a computer lab, in front of the title slide.",
+          es: "La clase del taller de web en un laboratorio de informática, frente a la diapositiva de apertura.",
+        },
       },
-    },
+    ],
     tech: ["HTTP", "TCP/UDP", "APIs", "Microservices"],
   },
   {
@@ -1015,13 +1028,16 @@ export const talks: TalkItem[] = [
       notebook:
         "https://colab.research.google.com/github/mateusememe/ai-autopsy-devfest-2025/blob/main/ai_autopsy_xai_titanic.ipynb",
     },
-    photo: {
-      alt: {
-        pt: "A turma do minicurso de IA explicável em um laboratório de informática, diante do slide de abertura.",
-        en: "The explainable AI workshop class in a computer lab, in front of the title slide.",
-        es: "La clase del taller de IA explicable en un laboratorio de informática, frente a la diapositiva de apertura.",
+    photos: [
+      {
+        file: "ai-autopsy-devfest-2025",
+        alt: {
+          pt: "A turma do minicurso de IA explicável em um laboratório de informática, diante do slide de abertura.",
+          en: "The explainable AI workshop class in a computer lab, in front of the title slide.",
+          es: "La clase del taller de IA explicable en un laboratorio de informática, frente a la diapositiva de apertura.",
+        },
       },
-    },
+    ],
     tech: ["Python", "LightGBM", "LIME", "SHAP"],
   },
   {
@@ -1043,13 +1059,16 @@ export const talks: TalkItem[] = [
       repo: "https://github.com/mateusememe/codecash",
       slides: "https://github.com/mateusememe/codecash/blob/main/DevFest2025-ApiHero-GDG-Viceri.pdf",
     },
-    photo: {
-      alt: {
-        pt: "A turma do minicurso de APIs em um laboratório de informática, alguns com o livro “Delivering Business Impact”, diante do slide de abertura.",
-        en: "The API workshop class in a computer lab, some holding the book “Delivering Business Impact”, in front of the title slide.",
-        es: "La clase del taller de APIs en un laboratorio de informática, algunos con el libro “Delivering Business Impact”, frente a la diapositiva de apertura.",
+    photos: [
+      {
+        file: "api-hero-devfest-2025",
+        alt: {
+          pt: "A turma do minicurso de APIs em um laboratório de informática, alguns com o livro “Delivering Business Impact”, diante do slide de abertura.",
+          en: "The API workshop class in a computer lab, some holding the book “Delivering Business Impact”, in front of the title slide.",
+          es: "La clase del taller de APIs en un laboratorio de informática, algunos con el libro “Delivering Business Impact”, frente a la diapositiva de apertura.",
+        },
       },
-    },
+    ],
     tech: ["Java", "Spring Boot", "GraphQL", "Redis"],
   },
   {
@@ -1093,15 +1112,27 @@ export const talks: TalkItem[] = [
       repo: "https://github.com/mateusememe/git-github-in-action",
       slides: "https://github.com/mateusememe/git-github-in-action/blob/master/git-and-github-in-action-day-one.pdf",
     },
-    photo: {
-      alt: {
-        pt: "Mateus aponta para o comando git checkout -b no slide “git branch”, durante o minicurso.",
-        en: "Mateus points at the git checkout -b command on the “git branch” slide, during the workshop.",
-        es: "Mateus señala el comando git checkout -b en la diapositiva “git branch”, durante el taller.",
+    photos: [
+      {
+        file: "git-infoeste-2023-turma",
+        alt: {
+          pt: "Selfie da turma do minicurso de Git no laboratório de informática, muitos com a camiseta da Infoeste 2023.",
+          en: "A selfie of the Git workshop class in the computer lab, many wearing the Infoeste 2023 T-shirt.",
+          es: "Una selfie de la clase del taller de Git en el laboratorio de informática, muchos con la camiseta de la Infoeste 2023.",
+        },
+        width: 1024,
       },
-      width: 720,
-      focus: "50% 15%",
-    },
+      {
+        file: "git-infoeste-2023",
+        alt: {
+          pt: "Mateus aponta para o comando git checkout -b no slide “git branch”, durante o minicurso.",
+          en: "Mateus points at the git checkout -b command on the “git branch” slide, during the workshop.",
+          es: "Mateus señala el comando git checkout -b en la diapositiva “git branch”, durante el taller.",
+        },
+        width: 720,
+        focus: "50% 15%",
+      },
+    ],
     tech: ["Git", "GitHub"],
   },
   {

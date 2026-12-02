@@ -3,8 +3,8 @@ import { talkPhotoFiles, TALK_PHOTO } from "@/lib/talkPhoto";
 import { cn } from "@/lib/utils";
 
 interface TalkPhotoProps {
-  /** Talk id; picks the files. */
-  id: string;
+  /** File name base (TalkPhoto.file). */
+  file: string;
   /** Width of the largest file (TalkItem.photo.width). */
   width?: number;
   /** CSS object-position kept in view when the frame crops the photo. */
@@ -20,9 +20,9 @@ interface TalkPhotoProps {
 }
 
 /** A talk photo as <picture>: AVIF, then WebP, in two widths, with its intrinsic size against layout shift. */
-export const TalkPhoto = ({ id, width = TALK_PHOTO.width, focus, live, alt, sizes, eager, className }: TalkPhotoProps) => {
+export const TalkPhoto = ({ file, width = TALK_PHOTO.width, focus, live, alt, sizes, eager, className }: TalkPhotoProps) => {
   const base = import.meta.env.BASE_URL;
-  const files = talkPhotoFiles(id, width);
+  const files = talkPhotoFiles(file, width);
   const withBase = (srcSet: string) =>
     srcSet
       .split(", ")

@@ -1,5 +1,5 @@
 /**
- * Files of a photo of a talk (TalkItem.photo), relative to the site root.
+ * Files of a photo of a talk (TalkItem.photos), relative to the site root.
  * Two widths in AVIF and WebP for <picture> (640 px and the photo's full
  * width), plus <id>-share.jpg for share cards and JSON-LD. All are 4:3.
  */
@@ -11,8 +11,8 @@ export const shareSize = (width: number = TALK_PHOTO.width) => {
   return { width: shareWidth, height: Math.round((shareWidth * 3) / 4) };
 };
 
-export function talkPhotoFiles(id: string, width: number = TALK_PHOTO.width) {
-  const base = `images/talks/${id}`;
+export function talkPhotoFiles(file: string, width: number = TALK_PHOTO.width) {
+  const base = `images/talks/${file}`;
   return {
     avif: `${base}-640.avif 640w, ${base}-${width}.avif ${width}w`,
     webp: `${base}-640.webp 640w, ${base}-${width}.webp ${width}w`,

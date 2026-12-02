@@ -178,3 +178,20 @@ test("moving between kinds of page renders each page, never the previous kind", 
   await expect(notFound).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("a talk with several photos opens with them taking turns, and holds the first under reduced motion", async ({ page, browser }) => {
+  await page.goto("/talks/git-infoeste-2023/");
+  const slides = page.locator(".photo-cycle > [data-photo]");
+  await expect(slides).toHaveCount(2);
+  const opacities = () => slides.evaluateAll((items) => items.map((item) => Number(getComputedStyle(item).opacity)));
+  await expect.poll(opacities).toEqual([1, 0]);
+  // After one turn (5 s) and the fade, the second photo shows.
+  await expect.poll(opacities, { timeout: 9000, intervals: [500] }).toEqual([0, 1]);
+
+  const calm = await browser.newContext({ reducedMotion: "reduce" });
+  const still = await calm.newPage();
+  await still.goto(page.url());
+  await still.waitForTimeout(6500);
+  expect(await still.locator(".photo-cycle > [data-photo]").evaluateAll((items) => items.map((item) => getComputedStyle(item).opacity))).toEqual(["1", "0"]);
+  await calm.close();
+});

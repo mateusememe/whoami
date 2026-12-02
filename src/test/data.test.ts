@@ -84,24 +84,25 @@ describe("GitHub snapshot", () => {
 });
 
 describe("Talk photos", () => {
-  it("have every file in public/ and an alt text in the three languages", async () => {
+  it("have every file in public/ and an alt text in the three languages, distinct from the others", async () => {
     const { existsSync } = await import("fs");
     const { resolve } = await import("path");
     const { talkPhotoFiles } = await import("@/lib/talkPhoto");
-    const withPhoto = portfolio.talks.filter((talk) => talk.photo);
-    expect(withPhoto.map((talk) => talk.id).sort()).toEqual([
+    const withPhotos = portfolio.talks.filter((talk) => talk.photos?.length);
+    expect(withPhotos.map((talk) => talk.id).sort()).toEqual([
       "ai-autopsy-devfest-2025",
       "api-hero-devfest-2025",
       "git-infoeste-2023",
       "web-infoeste-2025",
     ]);
-    for (const talk of withPhoto) {
-      for (const file of talkPhotoFiles(talk.id, talk.photo!.width).files) expect(existsSync(resolve("public", file)), file).toBe(true);
-      for (const language of ["pt", "en", "es"] as const) expect(talk.photo!.alt[language].length, talk.id).toBeGreaterThan(30);
+    const photos = withPhotos.flatMap((talk) => talk.photos!);
+    expect(photos).toHaveLength(5);
+    for (const photo of photos) {
+      for (const file of talkPhotoFiles(photo.file, photo.width).files) expect(existsSync(resolve("public", file)), file).toBe(true);
+      for (const language of ["pt", "en", "es"] as const) expect(photo.alt[language].length, photo.file).toBeGreaterThan(30);
     }
-    // Each photo gets its own description.
     for (const language of ["pt", "en", "es"] as const) {
-      expect(new Set(withPhoto.map((talk) => talk.photo!.alt[language])).size).toBe(withPhoto.length);
+      expect(new Set(photos.map((photo) => photo.alt[language])).size).toBe(photos.length);
     }
   });
 });

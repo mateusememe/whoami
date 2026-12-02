@@ -27,8 +27,8 @@ export function renderHead(language: Language, siteUrl: string, target: Page = H
   const page = siteHref(siteUrl, path);
   // A talk with a photo shares the photo; every other page shares the card.
   const talk = target.kind === "talk" ? talkById(target.id) : undefined;
-  const photo = talk?.photo;
-  const image = siteHref(siteUrl, photo && talk ? talkPhotoFiles(talk.id, photo.width).share : OG_IMAGE_FILES[language]);
+  const photo = talk?.photos?.[0];
+  const image = siteHref(siteUrl, photo ? talkPhotoFiles(photo.file, photo.width).share : OG_IMAGE_FILES[language]);
   const share = shareSize(photo?.width);
   const isHome = target.kind === "home";
   const imageAlt = photo ? photo.alt[language] : tr(language, "seo.imageAlt");

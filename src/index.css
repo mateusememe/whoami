@@ -842,3 +842,18 @@ html[data-vt="reveal"]::view-transition-new(root) {
     animation: none;
   }
 }
+
+/* Several photos at the top of a talk page take turns (src/pages/TalkPage.tsx).
+   Without the cycle (no JavaScript, reduced motion) only the first shows. */
+.photo-cycle > [data-photo] {
+  transition: opacity 1.4s var(--ease-out, ease-out);
+}
+.photo-cycle > [data-photo] + [data-photo] {
+  opacity: 0;
+}
+.photo-cycle[data-cycling] > [data-photo][data-active="true"] {
+  opacity: 1;
+}
+.photo-cycle[data-cycling] > [data-photo][data-active="false"] {
+  opacity: 0;
+}

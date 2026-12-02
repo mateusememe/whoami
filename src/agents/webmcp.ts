@@ -140,7 +140,14 @@ export function createAgentTools({ language, siteUrl, goToSection }: AgentToolsO
                 topics: talkPages[talk.id]?.topics[chosen] ?? [],
                 ...(talkPages[talk.id]?.hours ? { hours: talkPages[talk.id].hours } : {}),
                 page: `${siteUrl}${pagePath(chosen, { kind: "talk", id: talk.id })}`,
-                ...(talk.photo ? { photo: { url: `${siteUrl}/${talkPhotoFiles(talk.id, talk.photo.width).share}`, alt: talk.photo.alt[chosen] } } : {}),
+                ...(talk.photos?.length
+                  ? {
+                      photos: talk.photos.map((photo) => ({
+                        url: `${siteUrl}/${talkPhotoFiles(photo.file, photo.width).share}`,
+                        alt: photo.alt[chosen],
+                      })),
+                    }
+                  : {}),
                 links: talk.links,
               })),
             },

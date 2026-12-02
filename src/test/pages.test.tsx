@@ -124,7 +124,7 @@ describe("Talk page", () => {
   it("shows the class photo with its alt text, as AVIF and WebP in two widths", () => {
     const talk = talks.find((item) => item.id === "api-hero-devfest-2025")!;
     const { container } = renderTalk(talk.id, "es");
-    const image = screen.getByRole("img", { name: talk.photo!.alt.es });
+    const image = screen.getByRole("img", { name: talk.photos![0].alt.es });
     expect(image).toHaveAttribute("width", "1280");
     expect(image).toHaveAttribute("loading", "eager");
     const sources = [...container.querySelectorAll("picture source")].map((source) => [source.getAttribute("type"), source.getAttribute("srcset")]);
@@ -133,6 +133,18 @@ describe("Talk page", () => {
       ["image/webp", "/images/talks/api-hero-devfest-2025-640.webp 640w, /images/talks/api-hero-devfest-2025-1280.webp 1280w"],
     ]);
     expect(screen.getByText(/En el taller, DevFest Presidente Prudente 2025/)).toBeInTheDocument();
+  });
+
+  it("opens with every photo of the talk, the first one shown first", () => {
+    const talk = talks.find((item) => item.id === "git-infoeste-2023")!;
+    const { container } = renderTalk(talk.id, "pt");
+    const cycle = container.querySelector(".photo-cycle")!;
+    const images = within(cycle as HTMLElement).getAllByRole("img");
+    expect(images.map((image) => image.getAttribute("alt"))).toEqual(talk.photos!.map((photo) => photo.alt.pt));
+    expect(images[0]).toHaveAttribute("loading", "eager");
+    expect(images[1]).toHaveAttribute("loading", "lazy");
+    // A photo narrower than 1000 px keeps the whole frame at 4:3, no wider than 720 px.
+    expect(cycle.className).toContain("max-w-[45rem]");
   });
 
   it("links the neighbouring talks and renders 404 content for an unknown id", () => {
@@ -210,9 +222,10 @@ describe("Talks", () => {
       if (talk.links.event) expect(within(links).getByRole("link", { name: /Event page/ })).toHaveAttribute("href", talk.links.event);
     }
     expect(screen.getByRole("heading", { level: 3, name: "O Incrível mundo mágico da web" })).toBeInTheDocument();
-    // The photos of the talks that have one, loaded lazily below the fold.
-    const photos = talks.filter((talk) => talk.photo);
-    for (const talk of photos) expect(screen.getByRole("img", { name: talk.photo!.alt.en })).toHaveAttribute("loading", "lazy");
+    // The first photo of each talk that has photos, loaded lazily below the fold.
+    for (const talk of talks.filter((item) => item.photos?.length)) {
+      expect(screen.getByRole("img", { name: talk.photos![0].alt.en })).toHaveAttribute("loading", "lazy");
+    }
     expect(screen.getByText(`${talks.length} workshops from 2022 to 2026, with the material open where it exists.`)).toBeInTheDocument();
     // The online workshop shows "Online" where the others show the city.
     expect(screen.getByText(/Unoeste · Online/)).toBeInTheDocument();

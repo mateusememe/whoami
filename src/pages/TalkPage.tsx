@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowUpRight, FolderGit2, Github, PlayCircle } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -13,10 +13,76 @@ import { formatDate } from "@/lib/text";
 import { projectById, talkById } from "@/seo/meta";
 import { TalkPhoto } from "@/components/TalkPhoto";
 import { TALK_PHOTO } from "@/lib/talkPhoto";
+import { cn } from "@/lib/utils";
+import { prefersReducedMotion } from "@/motion/env";
+import type { TalkPhoto as TalkPhotoData } from "@/data/portfolio";
+import type { Language } from "@/i18n/translations";
 import NotFound from "./NotFound";
 
 const chip =
   "glass-card inline-flex h-11 items-center gap-2.5 rounded-full px-5 font-mono text-xs text-foreground transition-colors duration-base hover:text-signal";
+
+/** Seconds each photo stays before the next fades in. */
+const PHOTO_SECONDS = 5;
+
+/**
+ * The photos at the top of a talk page. One photo drifts slowly; several
+ * also take turns, fading into each other like a slow GIF. The server and
+ * the first render show the first photo; the cycle starts after mount and
+ * never under reduced motion. The active photo is a DOM attribute, not
+ * React state, so a re-render cannot reset it.
+ *
+ * Frame: when every photo is 1000 px or wider it fills the column at 16:9;
+ * otherwise it shows at 4:3, no wider than 720 px, so a small photo is not
+ * stretched.
+ */
+const PhotoCycle = ({ photos, language }: { photos: TalkPhotoData[]; language: Language }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const small = Math.min(...photos.map((photo) => photo.width ?? TALK_PHOTO.width)) < 1000;
+
+  useEffect(() => {
+    const host = ref.current;
+    if (!host || photos.length < 2 || prefersReducedMotion()) return;
+    const items = [...host.querySelectorAll<HTMLElement>("[data-photo]")];
+    let active = 0;
+    host.dataset.cycling = "true";
+    items.forEach((item, index) => (item.dataset.active = String(index === 0)));
+    const timer = window.setInterval(() => {
+      items[active].dataset.active = "false";
+      active = (active + 1) % items.length;
+      items[active].dataset.active = "true";
+    }, PHOTO_SECONDS * 1000);
+    return () => {
+      window.clearInterval(timer);
+      delete host.dataset.cycling;
+    };
+  }, [photos]);
+
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "photo-cycle relative overflow-hidden rounded-[1.75rem] border border-border/60",
+        small ? "aspect-[4/3] max-w-[45rem]" : "aspect-[4/3] sm:aspect-[16/9] lg:rounded-[2.25rem]",
+      )}
+    >
+      {photos.map((photo, index) => (
+        <div key={photo.file} data-photo="" className="absolute inset-0">
+          <TalkPhoto
+            file={photo.file}
+            width={photo.width}
+            focus={photo.focus}
+            alt={photo.alt[language]}
+            sizes={small ? "(min-width: 768px) 720px, 100vw" : "(min-width: 1440px) 1320px, 100vw"}
+            eager={index === 0}
+            live
+            className="h-full w-full"
+          />
+        </div>
+      ))}
+    </div>
+  );
+};
 
 /**
  * One talk or workshop: when and where it happened, who taught it with
@@ -107,28 +173,14 @@ const TalkPage = () => {
           </dl>
         </header>
 
-        {talk.photo && (
+        {talk.photos?.length ? (
           <figure className="page-fade mt-10 lg:mt-14" style={{ "--i": 3 } as CSSProperties}>
-            <TalkPhoto
-              id={talk.id}
-              width={talk.photo.width}
-              focus={talk.photo.focus}
-              alt={talk.photo.alt[language]}
-              sizes="(min-width: 1440px) 1320px, 100vw"
-              eager
-              live
-              // A photo narrower than the column shows at its own size, uncropped; a large one fills the width at 16:9.
-              className={
-                (talk.photo.width ?? TALK_PHOTO.width) < 1000
-                  ? "aspect-[4/3] max-w-[45rem] overflow-hidden rounded-[1.75rem] border border-border/60"
-                  : "aspect-[4/3] overflow-hidden rounded-[1.75rem] border border-border/60 sm:aspect-[16/9] lg:rounded-[2.25rem]"
-              }
-            />
+            <PhotoCycle photos={talk.photos} language={language} />
             <figcaption className="mt-3 max-w-[70ch] font-mono text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
               <span className="text-signal">{t("project.figure")}</span> — {t("talk.photo", { event: talk.event[language] })}
             </figcaption>
           </figure>
-        )}
+        ) : null}
 
         <div className="mt-14 grid gap-x-10 gap-y-10 lg:mt-20 lg:grid-cols-12">
           <Reveal as="p" className="text-display-sm text-foreground text-pretty lg:col-span-7">

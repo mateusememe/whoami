@@ -69,14 +69,14 @@ function talkEvent(language: Language, siteUrl: string, talk: (typeof talks)[num
     ...(talk.links.event ? { sameAs: talk.links.event } : {}),
     ...(material ? { workFeatured: { "@type": "CreativeWork", name: talk.title, url: material } } : {}),
     ...(talk.tech.length ? { keywords: talk.tech.join(", ") } : {}),
-    ...(talk.photo
+    ...(talk.photos?.length
       ? {
-          image: {
+          image: talk.photos.map((photo) => ({
             "@type": "ImageObject",
-            url: siteHref(siteUrl, talkPhotoFiles(talk.id, talk.photo.width).share),
-            ...shareSize(talk.photo.width),
-            caption: talk.photo.alt[language],
-          },
+            url: siteHref(siteUrl, talkPhotoFiles(photo.file, photo.width).share),
+            ...shareSize(photo.width),
+            caption: photo.alt[language],
+          })),
         }
       : {}),
     inLanguage: "pt-BR",

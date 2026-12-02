@@ -114,10 +114,10 @@ describe("language routes", () => {
     expect(metaOf(head, "og:image:height")).toBe("900");
     expect(metaOf(head, "og:image:alt")).toBe("A turma do minicurso de web em um laboratório de informática, diante do slide de abertura.");
     // A smaller photo shares at its own size; a talk without a photo keeps the share card.
-    expect(metaOf(parse(renderHead("pt", DEFAULT_SITE_URL, { kind: "talk", id: "git-infoeste-2023" })), "og:image:width")).toBe("720");
+    expect(metaOf(parse(renderHead("pt", DEFAULT_SITE_URL, { kind: "talk", id: "git-infoeste-2023" })), "og:image:width")).toBe("1024");
     expect(metaOf(parse(renderHead("pt", DEFAULT_SITE_URL, { kind: "talk", id: "git-infoeste-2022" })), "og:image:type")).toBe("image/png");
     const graph = buildJsonLd("en", DEFAULT_SITE_URL, talk)["@graph"] as Array<Record<string, any>>;
-    expect(graph.find((node) => node["@type"] === "EducationEvent")!.image.url).toBe(
+    expect(graph.find((node) => node["@type"] === "EducationEvent")!.image[0].url).toBe(
       siteHref(DEFAULT_SITE_URL, "images/talks/web-infoeste-2025-share.jpg"),
     );
   });
