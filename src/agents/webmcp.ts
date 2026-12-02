@@ -14,6 +14,7 @@ import { NAV_ITEMS, type SectionId } from "@/data/navigation";
 import { contributions, projects, profile, socialLinks, spokenLanguages, talks } from "@/data/portfolio";
 import { PROJECT_PAGE_IDS, pagePath } from "@/i18n/routes";
 import type { Language } from "@/i18n/translations";
+import { modelContext } from "@/agents/modelContext";
 import { CV_FILES } from "@/seo/files";
 import { talkPhotoFiles } from "@/lib/talkPhoto";
 import { siteHref } from "@/seo/site";
@@ -24,10 +25,6 @@ interface AgentTool {
   inputSchema: Record<string, unknown>;
   annotations?: { readOnlyHint?: boolean };
   execute: (input: Record<string, unknown>) => unknown | Promise<unknown>;
-}
-
-interface ModelContext {
-  registerTool: (tool: AgentTool, options?: { signal?: AbortSignal }) => unknown;
 }
 
 export interface AgentToolsOptions {
@@ -41,14 +38,6 @@ export interface AgentToolsOptions {
 
 const LANGUAGE_CODES: Language[] = ["en", "pt", "es"];
 
-function modelContext(): ModelContext | null {
-  if (typeof document === "undefined") return null;
-  const candidates = [
-    (document as unknown as { modelContext?: ModelContext }).modelContext,
-    (navigator as unknown as { modelContext?: ModelContext }).modelContext,
-  ];
-  return candidates.find((candidate) => candidate && typeof candidate.registerTool === "function") ?? null;
-}
 
 /** MCP-style result: one block of text. */
 const text = (value: string) => ({ content: [{ type: "text", text: value }] });
