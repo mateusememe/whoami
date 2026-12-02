@@ -994,16 +994,6 @@ export const talks: TalkItem[] = [
     links: {
       event: "https://www.unoeste.br/site/controleeventos/VerAtividade.aspx?eve_codigo=1755&atv_codigo=9367",
     },
-    photos: [
-      {
-        file: "web-infoeste-2025",
-        alt: {
-          pt: "A turma do minicurso de web em um laboratório de informática, diante do slide de abertura.",
-          en: "The web workshop class in a computer lab, in front of the title slide.",
-          es: "La clase del taller de web en un laboratorio de informática, frente a la diapositiva de apertura.",
-        },
-      },
-    ],
     tech: ["HTTP", "TCP/UDP", "APIs", "Microservices"],
   },
   {
@@ -1061,12 +1051,13 @@ export const talks: TalkItem[] = [
     },
     photos: [
       {
-        file: "api-hero-devfest-2025",
+        file: "api-hero-devfest-2025-stage",
         alt: {
-          pt: "A turma do minicurso de APIs em um laboratório de informática, alguns com o livro “Delivering Business Impact”, diante do slide de abertura.",
-          en: "The API workshop class in a computer lab, some holding the book “Delivering Business Impact”, in front of the title slide.",
-          es: "La clase del taller de APIs en un laboratorio de informática, algunos con el libro “Delivering Business Impact”, frente a la diapositiva de apertura.",
+          pt: "Mateus, à direita, ao lado de outra pessoa, ambos com a camiseta do DevFest 2025, diante do slide de abertura do minicurso.",
+          en: "Mateus, on the right, next to another person, both in DevFest 2025 T-shirts, in front of the workshop's title slide.",
+          es: "Mateus, a la derecha, junto a otra persona, ambos con la camiseta del DevFest 2025, frente a la diapositiva de apertura del taller.",
         },
+        width: 768,
       },
     ],
     tech: ["Java", "Spring Boot", "GraphQL", "Redis"],

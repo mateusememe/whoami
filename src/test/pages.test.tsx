@@ -121,16 +121,16 @@ describe("Talk page", () => {
     );
   });
 
-  it("shows the class photo with its alt text, as AVIF and WebP in two widths", () => {
-    const talk = talks.find((item) => item.id === "api-hero-devfest-2025")!;
+  it("shows the photo with its alt text, as AVIF and WebP in two widths", () => {
+    const talk = talks.find((item) => item.id === "ai-autopsy-devfest-2025")!;
     const { container } = renderTalk(talk.id, "es");
     const image = screen.getByRole("img", { name: talk.photos![0].alt.es });
     expect(image).toHaveAttribute("width", "1280");
     expect(image).toHaveAttribute("loading", "eager");
     const sources = [...container.querySelectorAll("picture source")].map((source) => [source.getAttribute("type"), source.getAttribute("srcset")]);
     expect(sources).toEqual([
-      ["image/avif", "/images/talks/api-hero-devfest-2025-640.avif 640w, /images/talks/api-hero-devfest-2025-1280.avif 1280w"],
-      ["image/webp", "/images/talks/api-hero-devfest-2025-640.webp 640w, /images/talks/api-hero-devfest-2025-1280.webp 1280w"],
+      ["image/avif", "/images/talks/ai-autopsy-devfest-2025-640.avif 640w, /images/talks/ai-autopsy-devfest-2025-1280.avif 1280w"],
+      ["image/webp", "/images/talks/ai-autopsy-devfest-2025-640.webp 640w, /images/talks/ai-autopsy-devfest-2025-1280.webp 1280w"],
     ]);
     expect(screen.getByText(/En el taller, DevFest Presidente Prudente 2025/)).toBeInTheDocument();
   });

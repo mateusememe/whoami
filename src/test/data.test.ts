@@ -89,14 +89,9 @@ describe("Talk photos", () => {
     const { resolve } = await import("path");
     const { talkPhotoFiles } = await import("@/lib/talkPhoto");
     const withPhotos = portfolio.talks.filter((talk) => talk.photos?.length);
-    expect(withPhotos.map((talk) => talk.id).sort()).toEqual([
-      "ai-autopsy-devfest-2025",
-      "api-hero-devfest-2025",
-      "git-infoeste-2023",
-      "web-infoeste-2025",
-    ]);
+    expect(withPhotos.map((talk) => talk.id).sort()).toEqual(["ai-autopsy-devfest-2025", "api-hero-devfest-2025", "git-infoeste-2023"]);
     const photos = withPhotos.flatMap((talk) => talk.photos!);
-    expect(photos).toHaveLength(5);
+    expect(photos).toHaveLength(4);
     for (const photo of photos) {
       for (const file of talkPhotoFiles(photo.file, photo.width).files) expect(existsSync(resolve("public", file)), file).toBe(true);
       for (const language of ["pt", "en", "es"] as const) expect(photo.alt[language].length, photo.file).toBeGreaterThan(30);
